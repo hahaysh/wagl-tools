@@ -2,7 +2,7 @@
 window.WAGLNET_CONFIG = {
   "brandKo": "와글넷",
   "brandEn": "WaglNet",
-  "baseUrl": "https://hahaysh.github.io/wagl-tools/",
+  "baseUrl": "https://tools.waglwagl.com/",
   "contactEmail": "hahaysh@waglwagl.com",
   "adsenseClient": "",
   "adsenseSlots": {

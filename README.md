@@ -2,7 +2,7 @@
 
 부가세·원천징수, 실수령액·퇴직금, 이미지 압축·변환, 글자수·바이트를 **설치 없이 브라우저에서** 계산·변환하는 무료 웹 도구 모음입니다. 와글넷(WaglNet)이 만들고 운영합니다.
 
-- 라이브: https://hahaysh.github.io/wagl-tools/
+- 라이브: https://tools.waglwagl.com/
 - 문의: hahaysh@waglwagl.com
 
 ## 도구
