@@ -6,16 +6,18 @@ Bing·Yandex·Seznam·Naver에 "이 URL들이 새로 생기거나 바뀌었다"�
 GitHub Actions(.github/workflows/indexnow.yml)가 GitHub Pages 배포가 끝난 뒤
 이 스크립트를 실행한다. 손으로 돌릴 때도 같은 방식으로 쓴다.
 
-    python3 tools/indexnow_ping.py                # 키 파일 확인 → 통보
-    python3 tools/indexnow_ping.py --wait-key     # 키 파일이 라이브 200이 될 때까지 기다린 뒤 통보
-    python3 tools/indexnow_ping.py --dry-run      # 보낼 내용만 출력
-    python3 tools/indexnow_ping.py --check-key    # 키 파일만 확인
+    python3 tools/indexnow_ping.py                 # 키 파일 확인 → 통보
+    python3 tools/indexnow_ping.py --wait-pages    # 이 커밋의 Pages 배포가 끝날 때까지 기다린 뒤 통보 (Actions)
+    python3 tools/indexnow_ping.py --wait-key      # 키 파일이 라이브 200이 될 때까지 기다린 뒤 통보
+    python3 tools/indexnow_ping.py --dry-run       # 보낼 내용만 출력
+    python3 tools/indexnow_ping.py --check-key     # 키 파일만 확인
 
 응답 코드: 200 = 접수 완료, 202 = 접수(키 검증 보류). 둘 다 성공으로 본다.
 문서: https://www.indexnow.org/documentation
 """
 import argparse
 import json
+import os
 import pathlib
 import re
 import sys
@@ -70,6 +72,56 @@ def check_key(quiet=False):
     if not quiet:
         print(f"키 파일 {KEY_LOCATION} → HTTP {status} · 내용 일치 {ok}")
     return ok
+
+
+def pages_build_state():
+    """GitHub Pages 레거시 빌드의 최근 상태 (status, commit 앞 7자, 시각).
+
+    Actions 안에서만 동작한다(GITHUB_REPOSITORY·GITHUB_TOKEN). 없으면 None.
+    """
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    token = os.environ.get("GITHUB_TOKEN")
+    if not repo or not token:
+        return None
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/pages/builds/latest",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": USER_AGENT,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.load(resp)
+    return data.get("status"), (data.get("commit") or "")[:7], data.get("updated_at") or data.get("created_at")
+
+
+def wait_for_pages(max_wait, interval):
+    """이 커밋(GITHUB_SHA)의 Pages 배포가 built 될 때까지 기다린다. 확인 못 하면 경고만 하고 진행."""
+    sha = (os.environ.get("GITHUB_SHA") or "")[:7]
+    if not sha:
+        print("GITHUB_SHA 없음 — Pages 배포 대기를 건너뜁니다")
+        return True
+    deadline = time.time() + max_wait
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            state = pages_build_state()
+        except Exception as exc:  # noqa: BLE001
+            state = None
+            print(f"Pages 빌드 상태 조회 실패 ({exc})")
+        if state:
+            status, commit, when = state
+            print(f"Pages 빌드 상태: {status} · 커밋 {commit} (기대 {sha}) · {when}")
+            if status == "built" and commit == sha:
+                print(f"✓ 이 커밋의 Pages 배포 완료 (시도 {attempt}회)")
+                return True
+        if time.time() + interval > deadline:
+            print(f"{max_wait}초 안에 배포 완료를 확인하지 못했습니다 — 색인 통보는 그대로 진행합니다")
+            return True
+        time.sleep(interval)
 
 
 def wait_for_key(max_wait, interval):
@@ -129,6 +181,7 @@ def submit(urls, dry_run=False):
 
 def main():
     parser = argparse.ArgumentParser(description="와글툴 IndexNow 자동 색인 통보")
+    parser.add_argument("--wait-pages", action="store_true", help="이 커밋의 Pages 배포 완료를 기다린다 (Actions)")
     parser.add_argument("--wait-key", action="store_true", help="키 파일이 라이브 200이 될 때까지 기다린다")
     parser.add_argument("--max-wait", type=int, default=600, help="키 파일 대기 최대 초 (기본 600)")
     parser.add_argument("--interval", type=int, default=15, help="키 파일 확인 간격 초 (기본 15)")
@@ -138,6 +191,9 @@ def main():
 
     if args.check_key:
         return 0 if check_key() else 1
+
+    if args.wait_pages and not wait_for_pages(args.max_wait, args.interval):
+        return 1
 
     if args.wait_key:
         if not wait_for_key(args.max_wait, args.interval):
