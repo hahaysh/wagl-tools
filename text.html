@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글자수 세기·바이트 계산기 (자소서·블로그) | 와글툴 와글넷</title>
+<meta name="description" content="공백 포함·제외 글자수, 단어·문장·줄 수, EUC-KR·UTF-8 바이트, 원고지 매수를 실시간으로 셉니다. 자소서 글자수 제한 게이지와 공백·줄바꿈 정리까지 무료로.">
+<link rel="canonical" href="https://hahaysh.github.io/wagl-tools/text.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1e2f41">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="와글넷 WaglNet">
+<meta property="og:title" content="글자수 세기·바이트 계산기 (자소서·블로그) | 와글툴 와글넷">
+<meta property="og:description" content="공백 포함·제외 글자수, 단어·문장·줄 수, EUC-KR·UTF-8 바이트, 원고지 매수를 실시간으로 셉니다. 자소서 글자수 제한 게이지와 공백·줄바꿈 정리까지 무료로.">
+<meta property="og:url" content="https://hahaysh.github.io/wagl-tools/text.html">
+<meta property="og:image" content="https://hahaysh.github.io/wagl-tools/assets/og-waglnet.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/waglnet-wordmark.png" alt="WaglNet" width="96" height="17">
+      <span class="ko">와글넷</span>
+      <span class="tag">와글툴</span>
+    </a>
+    <nav class="site-nav" aria-label="도구 목록">
+      <a href="index.html">도구 모음</a>
+      <a href="tax.html">세금</a>
+      <a href="payroll.html">급여</a>
+      <a href="image.html">이미지</a>
+      <a href="text.html" aria-current="page">글자수</a>
+      <a href="guide-vat.html">가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<div class="tool-head">
+  <h1>글자수·바이트 계산기</h1>
+  <p>공백 포함·제외 글자수부터 EUC-KR 바이트, 원고지 매수까지. 붙여넣으면 바로 셉니다.</p>
+  <div class="crumb"><a href="index.html">와글툴</a> › 글자수·바이트</div>
+</div>
+
+<div class="ad-slot" data-ad="text-top" aria-label="광고 영역">
+  <span class="ad-note">광고</span>
+  <div class="ad-ph">Google AdSense 광고 영역 — 승인 후 이 자리에 광고가 표시됩니다.</div>
+</div>
+
+<section class="panel">
+  <h2><span class="n">1</span>글 넣기</h2>
+  <label class="field" for="txt-input">
+    <span>본문</span>
+    <textarea id="txt-input" placeholder="자기소개서, 블로그 글, 과제 답안을 붙여넣으세요. 입력하는 즉시 아래 숫자가 바뀝니다." spellcheck="false"></textarea>
+  </label>
+  <div class="chips" aria-label="예시 넣기">
+    <button class="chip" type="button" data-fill="short">예시 문장 넣기</button>
+    <button class="chip" type="button" data-limit="1000" data-unit="chars-nospace">자소서 1,000자(공백 제외)</button>
+    <button class="chip" type="button" data-limit="2000" data-unit="chars">2,000자(공백 포함)</button>
+    <button class="chip" type="button" data-limit="1200" data-unit="bytes">1,200바이트</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="st-chars">0</b><span>글자수(공백 포함)</span></div>
+    <div class="stat"><b id="st-chars-nospace">0</b><span>글자수(공백 제외)</span></div>
+    <div class="stat"><b id="st-words">0</b><span>단어수</span></div>
+    <div class="stat"><b id="st-lines">0</b><span>줄 수</span></div>
+    <div class="stat"><b id="st-sentences">0</b><span>문장 수</span></div>
+    <div class="stat"><b id="st-utf8">0</b><span>UTF-8 바이트</span></div>
+    <div class="stat"><b id="st-euckr">0</b><span>EUC-KR 바이트</span></div>
+    <div class="stat"><b id="st-wongoji">0매</b><span>원고지(200자)</span></div>
+  </div>
+  <p class="note">예상 읽기 시간 <strong id="st-read">0분</strong> · <span id="txt-note"></span></p>
+</section>
+
+<section class="panel">
+  <h2><span class="n">2</span>제한 맞추기</h2>
+  <div class="row">
+    <label class="field" for="txt-limit">
+      <span>제한 값</span>
+      <input type="number" id="txt-limit" min="0" step="1" value="0" data-text-input>
+      <small>0이면 제한 없이 세기만 합니다.</small>
+    </label>
+    <label class="field" for="txt-limit-unit">
+      <span>기준</span>
+      <select id="txt-limit-unit" data-text-input>
+        <option value="chars" selected>자 (공백 포함)</option>
+        <option value="chars-nospace">자 (공백 제외)</option>
+        <option value="bytes">바이트 (EUC-KR)</option>
+        <option value="utf8">바이트 (UTF-8)</option>
+      </select>
+    </label>
+  </div>
+  <div class="gauge" id="txt-gauge"><i id="txt-gauge-bar" style="width:0%"></i></div>
+  <div class="gauge-row">
+    <span id="txt-limit-note">자소서·과제 안내에 있는 기준을 그대로 넣어 보세요.</span>
+    <strong id="txt-remain">제한을 넣으면 남은 글자·바이트를 계산합니다</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="n">3</span>글 정리</h2>
+  <label class="inline"><input type="checkbox" id="opt-spaces" checked> 연속 공백을 한 칸으로</label>
+  <label class="inline"><input type="checkbox" id="opt-lines" checked> 줄 앞뒤 공백 제거</label>
+  <label class="inline"><input type="checkbox" id="opt-empty-lines"> 빈 줄 제거</label>
+  <label class="inline"><input type="checkbox" id="opt-quotes" checked> 따옴표·줄표 통일(“ ” → " ", – → -)</label>
+  <label class="inline"><input type="checkbox" id="opt-emoji"> 이모지 제거</label>
+  <div class="btn-row">
+    <button class="btn" type="button" id="txt-clean">정리 적용</button>
+    <button class="btn ghost" type="button" id="txt-copy">복사</button>
+    <button class="btn gray" type="button" id="txt-save">txt로 저장</button>
+    <button class="btn gray" type="button" id="txt-clear">비우기</button>
+  </div>
+  <p class="note">공공기관·기업 입력창은 대부분 <strong>EUC-KR 기준 2바이트</strong>로 한글을 셉니다. UTF-8은 한글 1자에 3바이트를 쓰기 때문에, 안내에 “1,200바이트”라고만 적혀 있으면 두 값을 함께 확인하는 편이 안전합니다.</p>
+</section>
+
+<div class="ad-slot" data-ad="text-mid" aria-label="광고 영역">
+  <span class="ad-note">광고</span>
+  <div class="ad-ph">Google AdSense 광고 영역 — 승인 후 이 자리에 광고가 표시됩니다.</div>
+</div>
+
+<section class="prose">
+  <h2>글자수, 어디서부터 어떻게 세나</h2>
+  <p>같은 글도 기준에 따라 숫자가 달라집니다. 채용 사이트의 “1,000자 이내”는 보통 <strong>공백 제외</strong>이고, 블로그·과제는 <strong>공백 포함</strong>인 경우가 많습니다. 이 도구는 두 값을 동시에 보여 주고, 제한 값을 넣으면 어느 기준으로 얼마나 남았는지 게이지로 알려 줍니다.</p>
+  <table>
+    <thead><tr><th>기준</th><th>세는 법</th><th>이럴 때 씁니다</th></tr></thead>
+    <tbody>
+      <tr><td>공백 포함 글자수</td><td>띄어쓰기·줄바꿈 포함 모든 글자</td><td>블로그, 과제, 보고서 분량</td></tr>
+      <tr><td>공백 제외 글자수</td><td>띄어쓰기·줄바꿈 제외</td><td>자기소개서, 에세이</td></tr>
+      <tr><td>EUC-KR 바이트</td><td>한글·한자 2, 영문·숫자 1</td><td>공공기관·기업 입력창</td></tr>
+      <tr><td>UTF-8 바이트</td><td>한글 3, 영문·숫자 1</td><td>API, DB 컬럼 길이</td></tr>
+      <tr><td>원고지 매수</td><td>200자 원고지 기준</td><td>공모전·출판 원고</td></tr>
+    </tbody>
+  </table>
+  <div class="example">
+    “안녕하세요 반갑습니다” → 공백 포함 11자 · 공백 제외 10자 · EUC-KR 21바이트 · UTF-8 31바이트
+  </div>
+
+  <h3>원고지 매수 계산</h3>
+  <p>200자 원고지 한 장은 띄어쓰기와 문단 나눔까지 포함해 200칸입니다. 글자수를 200으로 나눠 올림하면 매수가 나오지만, 실제 원고지는 문단 첫 칸을 비우고 줄 끝을 남기기 때문에 여유를 두고 1~2매 더 잡는 것이 좋습니다.</p>
+
+  <h3>붙여넣은 글이 자꾸 넘칠 때</h3>
+  <ul>
+    <li><strong>연속 공백 정리</strong>: 웹에서 복사하면 두 칸 이상의 공백과 전각 공백이 섞입니다. 한 칸으로 줄이면 분량이 눈에 띄게 줄어듭니다.</li>
+    <li><strong>빈 줄 제거</strong>: 문단 사이 빈 줄은 입력창에 따라 두 줄로 계산되기도 합니다.</li>
+    <li><strong>따옴표 통일</strong>: “ ” ‘ ’ 같은 굽은 따옴표는 EUC-KR에서 2바이트씩 차지합니다. 곧은 따옴표로 바꾸면 바이트가 줄어듭니다.</li>
+    <li><strong>제로폭 문자</strong>: 웹·PDF에서 복사한 글에는 눈에 보이지 않는 문자가 섞여 글자수만 늘립니다. 정리 기능이 자동으로 지웁니다.</li>
+  </ul>
+
+  <h2>자주 묻는 질문</h2>
+  <details class="faq">
+    <summary>줄바꿈은 글자수에 포함되나요?</summary>
+    <p>포함해서 셉니다. 이 도구의 “공백 포함 글자수”는 엔터(줄바꿈)도 한 글자로 계산합니다. 공백 제외 기준에서는 줄바꿈도 제외됩니다.</p>
+  </details>
+  <details class="faq">
+    <summary>이모지는 몇 바이트인가요?</summary>
+    <p>UTF-8에서 4바이트, EUC-KR(CP949)에서는 저장할 수 없습니다. 이 계산기는 CP949에 없는 문자를 2바이트로 세고 “저장할 수 없는 문자”로 따로 알려 줍니다. 입력창에서 오류가 나면 해당 문자를 지우세요.</p>
+  </details>
+  <details class="faq">
+    <summary>입력한 글이 어디로 저장되나요?</summary>
+    <p>어디에도 저장되지 않습니다. 이 페이지의 자바스크립트가 브라우저 메모리에서만 세고, 새로고침하면 사라집니다. 서버로 보내는 코드는 들어 있지 않습니다.</p>
+  </details>
+  <details class="faq">
+    <summary>맞춤법 검사도 되나요?</summary>
+    <p>맞춤법은 하지 않습니다. 국립국어원·민간 맞춤법 검사기는 문장을 서버로 보내는 방식이라, “입력값이 전송되지 않는다”는 약속과 충돌합니다. 대신 공백·따옴표·줄바꿈을 정리해 분량과 모양을 바로잡는 기능을 넣었습니다.</p>
+  </details>
+
+  <h2>함께 쓰면 좋은 도구</h2>
+  <div class="related">
+    <a href="image.html">이미지 압축·변환</a>
+    <a href="tax.html">부가세·3.3% 계산기</a>
+    <a href="index.html">와글툴 전체 보기</a>
+  </div>
+</section>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"와글넷 글자수·바이트 계산기","url":"https://hahaysh.github.io/wagl-tools/text.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"공백 포함·제외 글자수, EUC-KR·UTF-8 바이트, 원고지 매수, 자소서 글자수 제한 게이지를 제공하는 무료 웹 도구"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"줄바꿈은 글자수에 포함되나요?","acceptedAnswer":{"@type":"Answer","text":"공백 포함 기준에서는 엔터도 한 글자로 계산합니다. 공백 제외 기준에서는 줄바꿈도 제외됩니다."}},
+{"@type":"Question","name":"이모지는 몇 바이트인가요?","acceptedAnswer":{"@type":"Answer","text":"UTF-8에서 4바이트이며 EUC-KR(CP949)로는 저장할 수 없습니다. 이 도구는 저장할 수 없는 문자를 따로 표시합니다."}},
+{"@type":"Question","name":"입력한 글이 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"서버로 전송되지 않고 브라우저 메모리에서만 계산합니다. 새로고침하면 사라집니다."}}]}
+</script>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-brand">
+        <img src="assets/waglnet-wordmark.png" alt="WaglNet" width="88" height="16">
+        <span>와글넷 WaglNet</span>
+      </div>
+      <nav aria-label="사이트 정보">
+        <a href="index.html">도구 모음</a>
+        <a href="about.html">소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="terms.html">이용약관</a>
+        <a href="contact.html">문의</a>
+      </nav>
+    </div>
+    <p class="f-note">
+      와글툴의 모든 도구는 설치 없이 브라우저에서 동작하며, 입력한 값과 파일은 서버로 전송되지 않습니다.<br>
+      세금·급여·퇴직금 계산 결과는 2026년 기준 법령·요율을 반영한 <strong>참고용 추정치</strong>이며 법적 효력이 없습니다. 신고·급여 정산은 국세청 홈택스, 4대사회보험 정보연계센터, 세무사·노무사의 확인을 받으세요.<br>
+      이 사이트는 Google AdSense 등 광고와 제휴 링크를 통해 수익을 얻을 수 있으며, 광고 수익은 도구를 무료로 유지하는 데 쓰입니다.
+    </p>
+    <p class="f-note">© <span data-year>2026</span> 와글넷 WaglNet · 문의: hahaysh@waglwagl.com</p>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/tool-text.js"></script>
+</body>
+</html>

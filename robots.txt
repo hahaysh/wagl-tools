@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://hahaysh.github.io/wagl-tools/sitemap.xml
