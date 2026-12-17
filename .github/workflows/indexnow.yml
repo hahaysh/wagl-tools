@@ -1,0 +1,29 @@
+name: IndexNow 자동 색인
+
+# GitHub Pages 배포("pages build and deployment")가 끝난 뒤 sitemap.xml의 URL을
+# IndexNow(api.indexnow.org)로 통보한다. 손으로 돌릴 때는 Actions 탭에서 Run workflow.
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 키 파일 배포 대기 후 IndexNow 제출
+        run: python3 tools/indexnow_ping.py --wait-key --max-wait 600
