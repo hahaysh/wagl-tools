@@ -36,7 +36,12 @@ sitemap.xml  robots.txt  .nojekyll
 ```
 
 - `assets/config.js`의 `contactEmail`·`adsenseClient`·`adsenseSlots`·`studioUrl` 값만 바꾸면 광고·문의·상품 링크가 반영됩니다.
-- 원본(템플릿·빌드 스크립트·자동 검증 681개)은 제작 저장소에서 관리하며, 이 저장소에는 **배포본만** 둡니다.
+- 원본(템플릿·빌드 스크립트·자동 검증 686개)은 제작 저장소에서 관리하며, 이 저장소에는 **배포본**과 색인용 파일을 둡니다(`.github/workflows/indexnow.yml`, `tools/indexnow_ping.py`).
+
+## 검색엔진 색인
+
+- 소유확인: `google907d69a6ff1e7c4d.html` · `navercee4e95e0409dec284893c7ccbe642b2.html` · `<meta name="msvalidate.01">`
+- **IndexNow**: 사이트 루트의 키 파일 **`ecc1eeb6e2c240df927c59683a4f439b.txt`** 로 소유를 증명합니다. `main`에 푸시되면 `.github/workflows/indexnow.yml`이 **이 커밋의 GitHub Pages 배포가 끝나기를 기다렸다가** `sitemap.xml`의 URL을 `https://api.indexnow.org/indexnow`로 통보합니다(Bing·Yandex·Seznam·Naver). 손으로 돌리려면 Actions 탭에서 «IndexNow 자동 색인» → Run workflow, 로컬에서는 `python3 tools/indexnow_ping.py`.
 
 ## 계산 근거 (2026년)
 
